@@ -118,7 +118,6 @@ The [Steelbore Standard §5](https://Steelbore.com/standard) governs this stance
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to contribute and what gets merged       |
 | [`CREDITS.md`](CREDITS.md)        | Third-party prior art and inspiration           |
 | [`AGENTS.md`](AGENTS.md)          | Instructions for AI agents working in this repo |
-| [`CLAUDE.md`](CLAUDE.md)          | Claude Code-specific guidance                   |
 | [`SKILL.md`](SKILL.md)            | Discoverable skill manifest                     |
 
 ---

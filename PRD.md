@@ -795,7 +795,7 @@ All dependencies are GPL-3.0-or-later compatible. Compatibility enforced by `car
 - `caliper-cast` SVG output
 - CLI: `trace`, `inspect`, `preview`, `palette`, `schema`, `describe`
 - JSON envelope, structured errors, hint catalog
-- AGENTS.md, CLAUDE.md, SKILL.md, CONTRIBUTING.md at repo root
+- AGENTS.md, SKILL.md, CONTRIBUTING.md at repo root (no CLAUDE.md)
 
 ### 17.2 v0.2.0 — Concurrency and TUI
 
@@ -893,7 +893,7 @@ Per SFRS §9 + Agentic §9 (additional CLI-specific gates):
 - ✅ `--fields` honored on every list/get command (CRITICAL)
 - ✅ MCP server uses lazy schema loading (CRITICAL)
 - ✅ Control-character rejection on string arguments (CRITICAL)
-- ✅ AGENTS.md, CLAUDE.md, SKILL.md, CONTRIBUTING.md at repo root (MAJOR)
+- ✅ AGENTS.md, SKILL.md, CONTRIBUTING.md at repo root (MAJOR)
 - ✅ `--format jsonl` for streaming-eligible commands (MAJOR)
 - ✅ JSON output omits null fields (MAJOR)
 - ✅ JSON output is compact (not pretty) when stdout is non-TTY (MAJOR)
