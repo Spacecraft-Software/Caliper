@@ -20,7 +20,7 @@ Rust-native raster-to-vector tracing engine. 14-crate workspace governed by
 [`PRD.md`](PRD.md), [`PLAN.md`](PLAN.md), and [`TODO.md`](TODO.md). Pre-v0.1.0
 status — most crates are stubs at the moment.
 
-The CLI follows the **Steelbore Dual-Mode Self-Documenting CLI Framework (SFRS)
+The CLI follows the **Spacecraft Software Dual-Mode Self-Documenting CLI Framework (SFRS)
 v1.0.0**. Two co-equal readers — human (TTY) and agent (pipe / JSON) — both
 first-class.
 
@@ -32,7 +32,7 @@ first-class.
    + §6. Sequencing questions → `PLAN.md`. "What's next?" → `TODO.md`. Never
    invent scope that isn't grounded in those three files.
 2. **One sub-command per PR.** Mirroring [CONTRIBUTING.md](CONTRIBUTING.md).
-3. **Never weaken safety for speed.** Steelbore Standard §3.1 cardinal rule.
+3. **Never weaken safety for speed.** Spacecraft Software Standard §3.1 cardinal rule.
    `unsafe` lives only in `caliper-anvil`, and every block needs a `// SAFETY:`
    comment plus Miri-clean test coverage.
 4. **No auto-network.** PFA §6. The only network I/O in the entire codebase is
@@ -58,11 +58,10 @@ first-class.
 ├── CONTRIBUTING.md         # How to contribute
 ├── CREDITS.md              # Third-party prior art
 ├── AGENTS.md               # ← you are here
-├── CLAUDE.md               # Claude-Code-specific overlay
 ├── SKILL.md                # Discoverable skill manifest
 ├── LICENSE                 # GPL-3.0-or-later text
 ├── Cargo.toml              # Workspace manifest
-├── rust-toolchain.toml     # Toolchain pin (1.82.0)
+├── rust-toolchain.toml     # Toolchain pin (1.88.0)
 ├── rustfmt.toml, clippy.toml, deny.toml
 ├── flake.nix               # Reproducible Nix dev shell
 ├── .cargo/config.toml      # Cargo aliases + per-target overrides
@@ -165,6 +164,134 @@ clean JSON on stdout, structured errors on stderr, and no interactive prompts.
 
 ## Maintainer
 
-**Mohamed Hammad** &lt;[Mohamed.Hammad@Steelbore.com](mailto:Mohamed.Hammad@Steelbore.com)&gt;
+**Mohamed Hammad** &lt;[Mohamed.Hammad@SpacecraftSoftware.org](mailto:Mohamed.Hammad@SpacecraftSoftware.org)&gt;
 Copyright (c) 2026 Mohamed Hammad &nbsp;|&nbsp; License: GPL-3.0-or-later
-[https://Caliper.Steelbore.com/](https://Caliper.Steelbore.com/)
+[https://Caliper.SpacecraftSoftware.org/](https://Caliper.SpacecraftSoftware.org/)
+
+## Architecture in 30 Seconds
+
+14-crate workspace. The binary `caliper` depends only on `caliper-trace`
+(public API re-exports) and `caliper-tui`. `caliper-trace` re-exports from
+`caliper-crucible` (pipeline orchestrator). `caliper-crucible` drives the
+seven-stage DAG across the stage crates:
+
+```
+Assayer → Smelt → Etch → Burin → Temper → Weld → Cast
+(route)   (quant) (edge) (trace) (fit)    (stitch) (write)
+```
+
+`caliper-anvil` is the SIMD primitives layer — the only crate allowed
+`unsafe`. `caliper-bellows` (wgpu GPU) and `caliper-touchstone`
+(ONNX Runtime NPU) are feature-gated optional backends and excluded from
+`default-members` in the workspace `Cargo.toml`. `caliper-tui` is the
+`--format explore` ratatui interface, never depended on by library crates.
+
+Status: pre-v0.1.0. Most crates are scaffolds with module-level docs;
+[`TODO.md §1`](TODO.md) drives the current sprint.
+
+---
+
+## Commands
+
+### Build / test / lint
+- `cargo build --workspace` — builds default-members (CPU-only surface).
+- `cargo build -p caliper-bellows` / `-p caliper-touchstone` — GPU / NPU
+  crates are excluded from `default-members` (heavy native deps: wgpu,
+  ort/ONNX Runtime), so build them by name.
+- `cargo test --workspace` — full test suite.
+- `cargo test -p <crate> <name>` — run a single test (e.g.
+  `cargo test -p caliper-smelt kmeans::tests::converges`).
+- `cargo test --test schema_roundtrip` — JSON-schema round-trip;
+  a failure is P0 per pitfall #4 below.
+- `cargo +nightly miri test -p caliper-anvil` — Miri-validates the only
+  crate where `unsafe` is allowed.
+- `cargo insta test` — TUI snapshot tests (`caliper-tui`).
+- `cargo clippy --workspace --all-targets -- -D warnings` — CI lint gate.
+- `cargo fmt --all --check` — CI format gate.
+
+### Workspace audits (via `cargo xtask`, aliased in `.cargo/config.toml`)
+- `cargo xtask spdx-audit` — every source file has a GPL-3.0-or-later header.
+- `cargo xtask utf8-audit` — UTF-8 without BOM on every text file.
+- `cargo xtask network-audit` — no network I/O outside `caliper models pull`.
+- `cargo xtask cross-shell-test` — CLI round-trip under POSIX sh / Bash /
+  Brush / Nushell / PowerShell / Ion.
+- `cargo deny check` (alias: `cargo deny`) — license + advisory + sources
+  audits.
+
+### Dev shell
+- `nix develop` — reproducible toolchain pinned in `flake.nix` +
+  `rust-toolchain.toml` (Rust 1.88.0, Edition 2024).
+
+---
+
+## Output Style
+
+- Match the [Spacecraft Software Standard §12](https://SpacecraftSoftware.org/standard) date/time
+  rules in every commit message, log line, and PR description: ISO 8601 UTC
+  with `Z` suffix. 24-hour time. Metric units.
+- Spacecraft Software palette in any colored output. Void Navy `#000027` is the canonical
+  background.
+
+---
+
+## Common Pitfalls
+
+1. **"Just add `unsafe` for speed."** No. Anvil is the only crate that allows
+   it. If you need a SIMD intrinsic in another stage crate, expose a safe
+   wrapper from anvil and depend on it.
+2. **"Pretty-print the JSON so it's readable."** Pretty-printing is only for
+   TTY output. Pipe / file output must be compact (`serde_json::to_writer`,
+   not `to_writer_pretty`).
+3. **"Just unwrap, it can't fail."** Public APIs return `Result<T, CaliperError>`.
+   Internal panics are only for genuine programming errors per
+   [M-PANIC-ON-BUG](https://microsoft.github.io/rust-guidelines/universal/#M-PANIC-ON-BUG).
+4. **"Skip the schema test, the round-trip is obvious."** No. CI runs
+   `cargo test --test schema_roundtrip` and a failing round-trip is a P0.
+5. **"Cache the model auto-download in `~/.cache`."** No. PFA §6 — no network
+   I/O outside `caliper models pull`. The cache is read-only at runtime.
+6. **"`cargo build --workspace` is green, so my GPU change is fine."** No.
+   `caliper-bellows` and `caliper-touchstone` are excluded from
+   `default-members`. Build them by name (`cargo build -p caliper-bellows`)
+   before claiming a GPU/NPU change works.
+
+---
+
+## Claude Code
+
+Only Claude Code acts on this section; other harnesses can skip it.
+
+### Before you edit any `.rs` file
+
+Invoke the `spacecraft-rust-guidelines` skill. It is mandatory for every Rust
+touch, no exceptions. Caliper's workspace `Cargo.toml` enforces the lint set,
+but the skill's per-area guidance catches things the linter cannot.
+
+| When you… | Load |
+|---|---|
+| Touch any `.rs` file | `spacecraft-rust-guidelines` + `microsoft-rust-guidelines` |
+| Touch any CLI surface, `--json`, schema | `spacecraft-cli-standard` |
+| Touch agentic UX, `AGENTS.md`, MCP | `spacecraft-agentic-cli` |
+| Touch TUI, palette, typography | `spacecraft-steelbore-standard` + `spacecraft-theme-factory` |
+| Touch documents (PRD/PLAN/TODO/README/docs) | `spacecraft-document-format` |
+| Run a shell command | `spacecraft-cli-preference` + `spacecraft-cli-shell` |
+| Install missing software | `spacecraft-missing-pkg` |
+| Generic Spacecraft Software compliance question | `spacecraft-steelbore-standard` |
+
+### Preferred tools
+
+- **File reads** → `Read`. Never `cat`.
+- **File edits** → `Edit` for diffs, `Write` for new files or full rewrites.
+- **Search** → `rg` (ripgrep), `fd` for filenames. Never bare `grep` or `find`.
+- **JSON inspection** → `jaq`, not `jq`.
+
+The build/test/lint commands themselves live in `AGENTS.md`.
+
+### Where to stash notes between sessions
+
+Use the conversation memory directory for this project —
+`~/.claude/projects/<mangled-cwd>/memory/`, indexed by its `MEMORY.md`. Anything
+you learn about the user's workflow preferences, project context, or non-obvious
+decisions belongs there, not in PR descriptions or code comments.
+
+The PRD / PLAN / TODO are the *project's* memory and are versioned in git;
+memory files are the *agent's* and are machine-local.

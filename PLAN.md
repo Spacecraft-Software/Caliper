@@ -106,7 +106,7 @@ Each phase corresponds 1:1 with a roadmap milestone in `PRD.md` §17. Phases are
 - All six v0.1.0 sub-commands (`trace`, `inspect`, `preview`, `palette`, `schema`, `describe`) implemented.
 - JSON envelope (`PRD.md` §9.5), structured errors (`PRD.md` §9.7), canonical exit-code map (`PRD.md` §9.6).
 - SSE2, AVX2, NEON kernels in `caliper-anvil` Miri-clean.
-- `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `CONTRIBUTING.md`, `README.md` at repo root.
+- `AGENTS.md`, `SKILL.md`, `CONTRIBUTING.md`, `README.md` at repo root.
 
 **Dependencies:** None.
 **TODO section:** `TODO.md` §1.
@@ -315,7 +315,7 @@ Mirrors `PRD.md` §18, partitioned by severity. Each gate names the crate or fil
 
 | # | Gate                                                          | Enforced By                                        |
 |---|---------------------------------------------------------------|----------------------------------------------------|
-| 1 | AGENTS.md, CLAUDE.md, SKILL.md, CONTRIBUTING.md at repo root  | Repo root files; CI presence check                 |
+| 1 | AGENTS.md, SKILL.md, CONTRIBUTING.md at repo root (no CLAUDE.md) | Repo root files; CI presence check                 |
 | 2 | `--format jsonl` on streaming-eligible commands               | `caliper batch`, `caliper inspect`                 |
 | 3 | JSON output omits null fields                                 | `serde(skip_serializing_if = "Option::is_none")`   |
 | 4 | JSON output compact (not pretty) when stdout non-TTY          | `caliper` output formatter                         |
@@ -375,7 +375,7 @@ The first sprint touches these paths. Roles map to PRD sections in parentheses.
 - `deny.toml` — license allow-list (GPL-3.0-or-later compatible)
 - `.gitignore`, `.editorconfig`
 - `flake.nix`, `flake.lock` — reproducible dev shell (PRD §14.2 Nix)
-- `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `CONTRIBUTING.md`, `README.md` (PRD §17.1)
+- `AGENTS.md`, `SKILL.md`, `CONTRIBUTING.md`, `README.md` (PRD §17.1)
 - `LICENSE` (GPL-3.0-or-later full text)
 - `.github/workflows/ci.yml`, `release.yml`, `fuzz.yml`
 - `xtask/Cargo.toml`, `xtask/src/main.rs` — SPDX audit, cross-shell tests, UTF-8 audit

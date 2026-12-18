@@ -43,7 +43,7 @@ Pre-conditions for every milestone below. Land before opening any v0.1.0 PR.
 - [ ] Author `README.md` — project summary, install, quick-start, link to PRD/PLAN/TODO.
 - [ ] Author `CONTRIBUTING.md` — commit conventions, PR process, CI gates.
 - [ ] Author `AGENTS.md` — instructions for AI agents using the codebase (PRD §17.1).
-- [ ] Author `CLAUDE.md` — Claude Code-specific guidance (PRD §17.1).
+- [ ] ~~Author `CLAUDE.md` — Claude Code-specific guidance (PRD §17.1).~~ (dropped) — Standard §5.7 v2.22 forbids it; Claude guidance lives in `AGENTS.md`
 - [ ] Author `SKILL.md` — discoverable skill manifest for agentic clients (PRD §17.1).
 - [ ] Stand up `.github/workflows/ci.yml` — clippy, test, fmt, deny, vet jobs.
 - [ ] Stand up `.github/workflows/fuzz.yml` — nightly fuzz job.
